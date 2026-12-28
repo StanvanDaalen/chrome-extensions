@@ -1,48 +1,35 @@
-# Mijn Volume Booster
+# Chrome extensions
 
-Chrome-extensie met volume tot 600% en automatisch toegepaste instellingen per website. Geen buildstap of externe dependencies nodig.
+Extensions for Google Chrome on Windows. Each one installs separately.
 
-## Functies
+| Extension | Download | What it's for |
+|---|---|---|
+| [Volume Booster](volume-booster) | [Install-VolumeBooster.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-VolumeBooster.exe) | Volume up to 600%, with settings for each website |
+| [Video Snap](video-snap) | [Install-VideoSnap.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-VideoSnap.exe) | A video on one side of the screen, without black bars, and the rest free. Works without a Stream Deck too |
+| [Stream Deck Now Playing](now-playing) | [Install-NowPlaying.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-NowPlaying.exe) | Shows what a streaming site really plays, in Windows and on your Stream Deck |
 
-- Volume van 0 tot 600%, met snelknoppen voor 100/150/200/300/400%.
-- Basregeling (-10 tot +15 dB), stem/dialoog (+0 tot +12 dB) en een limiter tegen kraken met drie standen: Uit, Auto (standaard: alleen boven 150%) en Aan.
-- **Nachtmodus** (uit/licht/sterk, alleen als je hem zelf per site kiest): compressie die zachte dialoog luider en harde scènes zachter maakt. Handig bij films met een groot verschil tussen zacht en hard, zoals op Disney+.
-- **Status in het pop-upje**: laat zien hoeveel video/audio op de pagina gevonden en versterkt is, wat is overgeslagen (en waarom), en of je eerst in de pagina moet klikken.
-- Per website aan/uit en eigen geluidsinstellingen.
-- Modus voor alleen gekozen websites of alle websites met standaardinstellingen en uitzonderingen.
-- Beheer van opgeslagen websites via de instellingenpagina.
-- Werkbalk-icoon in dezelfde stijl als de Stream Deck-dials: staat de booster aan, dan staat het percentage groot in het icoon met een volumebalkje eronder. Sneltoetsen: Alt+Shift+Omhoog/Omlaag (25 procentpunten) en Alt+Shift+M (aan/uit).
-- Instellingen via Chrome storage.sync, met een eigen opslagsleutel per website (geen limiet van 8 KB voor alle sites samen). Bij eerste installatie staat disneyplus.com aan met 250% volume en +4 dB stem. Nachtmodus gaat nooit vanzelf aan: die kies je altijd zelf per site.
+These two belong to a Stream Deck plugin and do nothing without it, so the installer has the plugin as well:
 
-## Wijzigingen
+| Extension | Download | What it's for |
+|---|---|---|
+| [Stream Deck Setup](setup) | [Install-Setup.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-Setup.exe) | Saves the tabs of each Chrome window and opens them again, for the Setup key |
+| [Stream Deck VPN](vpn) | [Install-VPNControl.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-VPNControl.exe) | Sends Chrome through NordVPN, for VPN Control |
 
-- **1.2.1** – limiter met drie standen (Uit / Auto / Aan); standaard Auto, dus uit tot en met 150%.
-- **1.2.0** – compacter pop-upje zonder scrollen (sitelogo, naam en aan/uit op één regel; snelknoppen 100–600%); kaarten in de stijl van de Stream Deck-dials; percentage in het werkbalk-icoon in plaats van een badge; nachtmodus nooit meer automatisch aan.
-- **1.1.1** – nieuw icoon in Stream Deck-stijl (speaker gecentreerd).
-- **1.1.0** – nachtmodus, status in het pop-upje, opslag per website (met automatische migratie).
-- **1.0.0** – eerste versie.
+What the plugins do is described in [streamdeck-plugins](https://github.com/StanvanDaalen/streamdeck-plugins), together with [Video Snap](https://github.com/StanvanDaalen/streamdeck-plugins#video-snap-chrome-extension).
 
-## Installeren
+## Installing
 
-1. Download of clone deze repository naar een vaste map en pak een eventuele ZIP uit.
-2. Open `chrome://extensions` en schakel Ontwikkelaarsmodus in.
-3. Kies **Uitgepakte extensie laden** en selecteer de map met `manifest.json`.
-4. Zet de extensie vast via het puzzelstukje en ververs bestaande videotabbladen.
+1. Download the installer of the extension you want and double-click it. It shows whether you have it already and in which version, and installs or updates only what is needed.
+2. Chrome lets no program install an extension like these. The installer puts the files in the right folder and shows the last steps: turn on **Developer mode** in `chrome://extensions`, click **Load unpacked** and paste the folder. It sees by itself when Chrome has it. You do this once.
 
-Bewaar de map zolang de extensie is geïnstalleerd. Na een code-update klik je op herladen bij de extensie en ververs je de betreffende websites.
+The installers are not signed, so Windows can warn about an unknown publisher. To see what is loaded, an installer reads the list of extensions in your Chrome profiles, on your own PC. It sends nothing and changes nothing there.
 
-## Werking en beperkingen
+**Without the installer**: download the zip of an extension from the [latest release](https://github.com/StanvanDaalen/chrome-extensions/releases/latest), unpack it to a folder that stays, and load that folder. Video Snap also needs its Windows helper, so it has no zip.
 
-De extensie verwerkt HTML-audio/video via de Web Audio API. Er wordt geen tabbladopname gebruikt. Daardoor zijn automatisch toegepaste site-instellingen mogelijk, maar niet iedere mediabron kan worden versterkt. Herkende cross-origin bronnen zonder CORS worden overgeslagen; een reeds aangesloten element dat later een andere bron krijgt wordt niet opnieuw gecontroleerd. Het werkbalk-icoon toont het ingestelde percentage; of audio echt wordt verwerkt zie je in de status in het pop-upje.
+**Updating**: run the newest installer. **Removing**: click **Remove** in `chrome://extensions`, then delete the folder.
 
-Instellingen gelden per hostname; `www.` wordt genegeerd. Andere subdomeinen zijn aparte websites. De limiter vermindert pieken, maar garandeert geen vervormingsvrij geluid. Bij 100% en zonder bas-, stem- of nachtmodusaanpassing wordt een nieuw media-element niet aangesloten, ook als de limiter op Aan staat.
+**You had Volume Booster from this repository?** It moved to the folder `volume-booster`, so after a `git pull` Chrome no longer finds it. Settings that Chrome synced stay with the old one: the extension you load from another folder starts with its own.
 
-Export/import, een overzicht van spelende tabbladen en een handmatige tab-capture-fallback zijn niet inbegrepen. Elke site heeft een eigen storage.sync-item (Chrome staat maximaal 512 items toe). Instellingen uit versie 1.0 worden bij de update automatisch omgezet.
+## Where the code is
 
-## Privacy en rechten
-
-De extensie bevat geen analytics of externe serververbinding. `storage` bewaart instellingen; `tabs` leest de actieve website en werkt het werkbalk-icoon bij; `favicon` toont het logo van een site; toegang tot websites is nodig om de audio-engine in pagina's en frames te laden. Chrome kan instellingen via de ingeschakelde browsersynchronisatie synchroniseren.
-
-## Controle
-
-De JavaScript-bestanden zijn met `node --check` gecontroleerd. De opslaglogica (inclusief migratie vanaf 1.0) is met een nagebootste storage getest en de audio-engine in een browserpagina met een testgeluid. De gebruiker heeft gemeld dat versie 1.0 werkt. Er is geen volledige compatibiliteitstest van alle websites, browsers of mediabronnen uitgevoerd.
+`volume-booster` is made here. The other folders are copies: their source is in [streamdeck-plugins](https://github.com/StanvanDaalen/streamdeck-plugins), whose `publish.ps1` copies them here and makes a release when a version changes. Do not change them here.
