@@ -1,26 +1,14 @@
-// Tekent het werkbalk-icoon in de stijl van de Stream Deck-dials (Picture-weergave):
-// donkere tegel #101010, dun wit lijntje eromheen, wit symbool, en onderaan het
-// volumebalkje (grijze baan #5A5A5A, witte vulling).
-//   - Booster uit / geen site: speaker.
-//   - Booster aan: het percentage groot in het midden (geen badge meer eroverheen).
+// Tekent het werkbalk-icoon in de stijl van de andere extensies (Video Snap, Now Playing, VPN):
+// een wit symbool zonder vakje, met een dun donker randje zodat het ook op een lichte
+// werkbalk zichtbaar blijft.
+//   - Booster uit / geen site: speaker met streep, gelijk aan icons/toolbar16.png en toolbar32.png.
+//   - Booster aan: het percentage, met eronder het volumebalkje in de kleur van de site.
 // Werkt in de service worker (OffscreenCanvas) en in een gewone pagina.
 
 (function (root) {
-  const SPEAKER = [
-    "M8.96 2.461a.584.584 0 0 0-.81-.22L2.674 5.463a2.9 2.9 0 0 0-1.051 1.073 2.98 2.98 0 0 0-.286 2.222 2.93 2.93 0 0 0 1.337 1.78l5.474 3.222a.585.585 0 0 0 .81-.222.6.6 0 0 0 .08-.302V2.764a.6.6 0 0 0-.08-.303",
-    "M10.133 6.034v3.931c.353-.187.649-.469.855-.815a2.25 2.25 0 0 0 0-2.3 2.2 2.2 0 0 0-.855-.816",
-    "M12.69 10.898a4.54 4.54 0 0 1-2.557 1.624v-1.25a3.36 3.36 0 0 0 1.714-1.238 3.47 3.47 0 0 0 .657-2.035c0-.732-.23-1.445-.657-2.034a3.36 3.36 0 0 0-1.714-1.239V3.477a4.54 4.54 0 0 1 2.558 1.625A4.7 4.7 0 0 1 13.69 8a4.7 4.7 0 0 1-1 2.898",
-  ];
-
-  function roundRect(g, x, y, w, h, r) {
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.arcTo(x + w, y, x + w, y + h, r);
-    g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r);
-    g.arcTo(x, y, x + w, y, r);
-    g.closePath();
-  }
+  const EDGE = "#202020";
+  const WHITE = "#FFFFFF";
+  const TRACK = "#6A6A6A";
 
   // 4x7 pixelcijfers voor het 16px-icoon (schermen op 100%): blijven scherp, waar een
   // gewoon lettertype op die grootte wazig wordt.
@@ -37,126 +25,91 @@
     9: ["0110", "1001", "1001", "0111", "0001", "0001", "0110"],
   };
 
-  // Het 16px-icoon met percentage: vakje met kader, pixelcijfers, balkje in de sitekleur.
-  function drawSmall(g, { text, level, on, color }) {
-    g.clearRect(0, 0, 16, 16);
-    g.beginPath();
-    if (g.roundRect) g.roundRect(0.5, 0.5, 15, 15, 3);
-    else roundRect(g, 0.5, 0.5, 15, 15, 3);
-    g.fillStyle = "#101010";
-    g.fill();
-    g.lineWidth = 1;
-    g.strokeStyle = on ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.25)";
-    g.stroke();
+  const fraction = (level) => Math.max(0, Math.min(1, level || 0));
 
-    const digits = String(text).replace(/\D/g, "").slice(0, 3);
-    const w = digits.length * 5 - 1;
-    let x = Math.floor((16 - w) / 2);
-    g.fillStyle = on ? "#FFFFFF" : "#8C8C8C";
-    for (const ch of digits) {
-      DIGITS[ch].forEach((row, y) => {
-        for (let i = 0; i < 4; i++) if (row[i] === "1") g.fillRect(x + i, 2 + y, 1, 1);
-      });
-      x += 5;
-    }
-
-    if (level != null) {
-      g.fillStyle = "#5A5A5A";
-      g.fillRect(2, 12, 12, 2);
-      g.fillStyle = on ? color || "#FFFFFF" : "#555555";
-      g.fillRect(2, 12, Math.max(2, Math.round(12 * Math.max(0, Math.min(1, level)))), 2);
+  // Rechthoeken [x, y, breedte, hoogte, kleur]: eerst overal het donkere randje, dan de kleuren.
+  function blocks(g, list) {
+    g.fillStyle = EDGE;
+    for (const [x, y, w, h] of list) g.fillRect(x - 1, y - 1, w + 2, h + 2);
+    for (const [x, y, w, h, color] of list) {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
     }
   }
 
-  // opts: { size, text (bijv. "250") of null, level 0..1 (balk), on (helder of gedimd),
-  //         color (kleur van het gevulde balkje, bijv. de merkkleur van de site) }
-  function draw(g, { size, text = null, level = null, on = true, color = null }) {
-    if (size <= 16 && text) return drawSmall(g, { text, level, on, color });
-    const s = size;
-    const k = s / 32; // alles is ontworpen op 32 px
-    g.clearRect(0, 0, s, s);
+  // Lijn of vlak met een donker randje eromheen.
+  function edged(g, path, width, color, fill) {
+    const p = new Path2D(path);
+    g.lineCap = g.lineJoin = "round";
+    g.strokeStyle = EDGE;
+    g.lineWidth = width + 1.8;
+    g.stroke(p);
+    g.strokeStyle = g.fillStyle = color;
+    if (fill) g.fill(p);
+    g.lineWidth = width;
+    if (width) g.stroke(p);
+  }
 
-    // Tegel + lijntje
-    roundRect(g, 0.75 * k, 0.75 * k, s - 1.5 * k, s - 1.5 * k, 7 * k);
-    g.fillStyle = "#101010";
-    g.fill();
-    {
-      g.lineWidth = Math.max(1, 1.25 * k);
-      g.strokeStyle = on ? "rgba(255,255,255,0.47)" : "rgba(255,255,255,0.18)";
-      g.stroke();
+  // Dezelfde tekeningen als toolbar16.png en toolbar32.png.
+  function speaker16(g) {
+    edged(g, "M9.7 1.32A7 7 0 0 1 9.7 10.68", 1.8, WHITE);
+    edged(g, "M1 4H3.5L7 1V11L3.5 8H1Z", 0, WHITE, true);
+    blocks(g, [[1, 13, 14, 2, WHITE]]);
+  }
+
+  function speaker32(g) {
+    edged(g, "M18.45 5.65A8 8 0 0 1 18.45 16.35M23.53 2.38A14 14 0 0 1 23.53 19.62", 2.8, WHITE);
+    edged(g, "M3 6.82H7.98L14 2.9V19.1L7.98 15.18H3Z", 2, WHITE, true);
+    edged(g, "M4 27.5H25", 3, WHITE);
+  }
+
+  function percent16(g, text, level, color) {
+    const digits = text.replace(/\D/g, "").slice(0, 3);
+    const list = [];
+    let x = Math.floor((16 - (digits.length * 5 - 1)) / 2);
+    for (const ch of digits) {
+      DIGITS[ch].forEach((row, y) => {
+        for (let i = 0; i < 4; i++) if (row[i] === "1") list.push([x + i, 3 + y, 1, 1, WHITE]);
+      });
+      x += 5;
     }
+    list.push([1, 13, 14, 2, TRACK], [1, 13, Math.max(2, Math.round(14 * fraction(level))), 2, color]);
+    blocks(g, list);
+  }
 
-    // Zachte gloed rechtsboven, zoals op de dial
-    if (s >= 48) {
-      const cx = s * 0.8, cy = s * 0.28, r = s * 0.6;
-      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-      grad.addColorStop(0, `rgba(255,255,255,${on ? 0.22 : 0.08})`);
-      grad.addColorStop(1, "rgba(255,255,255,0)");
-      g.save();
-      roundRect(g, 0.75 * k, 0.75 * k, s - 1.5 * k, s - 1.5 * k, 7 * k);
-      g.clip();
-      g.fillStyle = grad;
-      g.fillRect(0, 0, s, s);
-      g.restore();
-    }
+  function percent32(g, text, level, color) {
+    // Cijfers zo groot als past
+    const font = (px) => `700 ${px}px "Segoe UI", system-ui, sans-serif`;
+    let px = 20;
+    g.font = font(px);
+    px = Math.min(px, (px * 29) / g.measureText(text).width);
+    g.font = font(px);
+    g.textAlign = "center";
+    g.textBaseline = "alphabetic";
+    g.lineJoin = "round";
+    g.strokeStyle = EDGE;
+    g.lineWidth = 2;
+    const y = 12 + px * 0.35; // cijfers zijn ongeveer 0,7 keer de lettergrootte hoog
+    g.strokeText(text, 16, y);
+    g.fillStyle = WHITE;
+    g.fillText(text, 16, y);
 
-    const fg = on ? "#FFFFFF" : "#8C8C8C";
-    const hasBar = level != null;
-    const barH = Math.max(2, Math.round(3.5 * k));
-    const barY = s - Math.round(6.5 * k) - barH / 2;
-    const contentBottom = hasBar ? barY - 1.5 * k : s - 3 * k;
+    edged(g, "M4 27.5H28", 3, TRACK);
+    g.strokeStyle = color;
+    g.lineWidth = 3;
+    g.stroke(new Path2D(`M4 27.5H${4 + 24 * fraction(level)}`));
+  }
 
-    if (text) {
-      // Percentage zo groot als past
-      let fs = 18 * k;
-      g.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`;
-      const maxW = s - 4 * k;
-      const w = g.measureText(text).width;
-      if (w > maxW) {
-        fs *= maxW / w;
-        g.font = `700 ${fs}px "Segoe UI", system-ui, sans-serif`;
-      }
-      g.fillStyle = fg;
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText(text, s / 2, (contentBottom + 1 * k) / 2 + 0.5 * k);
-    } else {
-      // Speaker met twee golven, als geheel gecentreerd in de ruimte boven de balk.
-      // Ontworpen in eenheden; breedte 0..21.6, hoogte -9.5..9.5.
-      const unit = (hasBar ? 0.9 : 1.05) * k;
-      const cy = (contentBottom + 1 * k) / 2;
-      g.save();
-      g.translate(s / 2 - 10.8 * unit, cy);
-      g.scale(unit, unit);
-      g.fillStyle = fg;
-      g.strokeStyle = fg;
-      g.lineJoin = "round";
-      g.lineWidth = 1.2;
-      g.beginPath();
-      g.moveTo(0.6, -4); g.lineTo(5, -4); g.lineTo(10.4, -9); g.lineTo(10.4, 9); g.lineTo(5, 4); g.lineTo(0.6, 4);
-      g.closePath();
-      g.fill();
-      g.stroke();
-      g.lineCap = "round";
-      g.lineWidth = 2.3;
-      for (const r of [4.6, 9]) {
-        g.beginPath();
-        g.arc(11.4, 0, r, -0.85, 0.85);
-        g.stroke();
-      }
-      g.restore();
-    }
-
-    if (hasBar) {
-      const x = Math.round(5 * k), w = s - 2 * x;
-      roundRect(g, x, barY, w, barH, barH / 2);
-      g.fillStyle = "#5A5A5A";
-      g.fill();
-      const fw = Math.max(barH, w * Math.max(0, Math.min(1, level)));
-      roundRect(g, x, barY, fw, barH, barH / 2);
-      g.fillStyle = on ? color || "#FFFFFF" : "#555555";
-      g.fill();
-    }
+  // opts: { size (16, of een andere maat: dan de tekening van 32), text (bijv. "250") of null,
+  //         level 0..1 (balk), color (kleur van het gevulde balkje, bijv. de merkkleur van de site) }
+  function draw(g, { size, text = null, level = null, color = null }) {
+    const small = size <= 16;
+    g.clearRect(0, 0, size, size);
+    g.save();
+    g.scale(size / (small ? 16 : 32), size / (small ? 16 : 32));
+    if (text) (small ? percent16 : percent32)(g, String(text), level, color || WHITE);
+    else (small ? speaker16 : speaker32)(g);
+    g.restore();
   }
 
   // ImageData voor chrome.action.setIcon

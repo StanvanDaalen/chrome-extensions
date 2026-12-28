@@ -15,10 +15,10 @@ async function refreshBadge(tab) {
   if (!tab || tab.id == null) return;
   const host = VB.hostFromUrl(tab.url || "");
   const s = host ? VB.effective(await VB.load(), host) : null;
-  // Aan: het percentage groot in het icoon. Uit of geen website: speaker, gedimd.
+  // Aan: het percentage groot in het icoon. Uit of geen website: speaker.
   const opts = s?.enabled
-    ? { text: String(s.volume), level: s.volume / VB.MAX_VOL, on: true, color: VB.siteInfo(host).color || "#FF7A1A" }
-    : { text: null, level: null, on: false };
+    ? { text: String(s.volume), level: s.volume / VB.MAX_VOL, color: VB.siteInfo(host).color || "#FF7A1A" }
+    : { text: null, level: null };
   await chrome.action.setBadgeText({ tabId: tab.id, text: "" });
   await chrome.action.setIcon({ tabId: tab.id, imageData: iconFor(opts) });
   await chrome.action.setTitle({
