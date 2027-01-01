@@ -1,6 +1,10 @@
 # Chrome extensions
 
-Extensions for Google Chrome on Windows. Each one installs separately.
+Extensions for Google Chrome on Windows. You only install the ones you want.
+
+**Easiest: [download Stream-Deck-Plugins.exe](https://github.com/StanvanDaalen/streamdeck-plugins/releases/latest/download/Stream-Deck-Plugins.exe).** One small app that installs and updates all of these, and the Stream Deck plugins they belong to. You do not need a Stream Deck for Volume Booster and Video Snap.
+
+Or download one installer:
 
 | Extension | Download | What it's for |
 |---|---|---|
@@ -15,7 +19,7 @@ These two belong to a Stream Deck plugin and do nothing without it, so the insta
 | [Stream Deck Setup](setup) | [Install-Setup.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-Setup.exe) | Saves the tabs of each Chrome window and opens them again, for the Setup key |
 | [Stream Deck VPN](vpn) | [Install-VPNControl.exe](https://github.com/StanvanDaalen/chrome-extensions/releases/latest/download/Install-VPNControl.exe) | Sends Chrome through NordVPN, for VPN Control |
 
-What the plugins do is described in [streamdeck-plugins](https://github.com/StanvanDaalen/streamdeck-plugins), together with [Video Snap](https://github.com/StanvanDaalen/streamdeck-plugins#video-snap-chrome-extension).
+What the plugins do is described in [streamdeck-plugins](https://github.com/StanvanDaalen/streamdeck-plugins), together with [Video Snap](https://github.com/StanvanDaalen/streamdeck-plugins/blob/main/docs/plugins/video-snap.md).
 
 ## Installing
 
@@ -26,7 +30,7 @@ The installers are not signed, so Windows can warn about an unknown publisher. T
 
 **Without the installer**: download the zip of an extension from the [latest release](https://github.com/StanvanDaalen/chrome-extensions/releases/latest), unpack it to a folder that stays, and load that folder. Video Snap also needs its Windows helper, so it has no zip.
 
-**Updating**: run the newest installer. **Removing**: click **Remove** in `chrome://extensions`, then delete the folder.
+**Updating**: open the app above, which shows what has an update, or run the newest installer. **Removing**: click **Remove** in `chrome://extensions`, then delete the folder.
 
 **You had Volume Booster from this repository?** It moved to the folder `volume-booster`, so after a `git pull` Chrome no longer finds it. Settings that Chrome synced stay with the old one: the extension you load from another folder starts with its own.
 
